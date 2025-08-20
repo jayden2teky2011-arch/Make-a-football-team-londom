@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign Up Experience</title>
+  <style>
+    body {font-family: Arial; text-align: center; margin-top: 20px; background: #f0f0f0;}
+    .terms-container {height: 400px; overflow-y: scroll; border: 2px solid #333; margin: 10px auto; width: 80%; padding: 10px; background: white;}
+    .terms {text-align: left; font-size: 12px; line-height: 1.5;}
+    button {padding: 12px 20px; background: #ff4444; color: white; border: none; cursor: pointer; margin-top: 10px;}
+    button:hover {background: #cc0000;}
+    button:disabled {background: #gray; cursor: not-allowed;}
+    .form-section {display: none; margin-top: 20px;}
+    input {margin: 10px; padding: 5px; width: 250px; border: 2px solid #333;}
+    .result {margin-top: 20px; color: #333;}
+    #error {display: none; color: red;}
+  </style>
+</head>
+<body>
+  <h1>Welcome to the Sign Up Experience!</h1>
+  <div class="terms-container" id="termsContainer">
+    <div class="terms" id="termsText">
+      <h2>Terms and Conditions</h2>
+      <p>Welcome to our incredibly exciting and totally legitimate sign-up platform, where we promise to deliver an unparalleled experience filled with joy, wonder, and a whole lot of legal mumbo-jumbo that you absolutely need to read because we said so. This is not just any ordinary terms and conditions document; no, it’s a masterpiece of verbosity designed to keep you entertained for hours on end while you scroll through the endless sea of words that we’ve meticulously crafted with love and care.</p>
+      <p>Firstly, let us begin by stating the obvious: this website is a magical place where dreams come true, or at least where we collect some basic information that might be useful to us in the grand scheme of things. We are committed to ensuring that every single letter, comma, and exclamation point in this document serves a purpose, even if that purpose is to make you question your life choices as you continue reading through this seemingly infinite text. Rest assured, we have hired the best team of lawyers, poets, and random word generators to create this masterpiece, so you know it’s top-notch quality.</p>
+      <p>Now, let’s talk about the nitty-gritty details that you probably don’t care about but are legally obligated to acknowledge. By using this website, you agree to surrender your soul to the digital ether, or at least provide us with some harmless data like your name, phone number, and address, which we will use to send you delightful surprises or maybe just store in a database somewhere. We promise not to sell your information to the highest bidder, unless of course the price is right, in which case all bets are off and we’ll throw in a free toaster with every sale. But don’t worry, this is all hypothetical and definitely not something you need to lose sleep over.</p>
+      <p>As we continue this journey through the wilderness of legal text, please note that we reserve the right to change these terms whenever we feel like it, because flexibility is the spice of life. You’ll be notified via carrier pigeon, smoke signals, or maybe a random pop-up if we remember to implement that feature. In the meantime, keep scrolling because there’s more where this came from, including a riveting section on how we handle your data with the utmost care and attention to detail, or at least with the minimal effort required to avoid lawsuits.</p>
+      <p>Finally, after what feels like an eternity of reading, we’ve reached the end of this epic saga. Congratulations on making it this far! By scrolling to the bottom, you are deemed to have read, understood, and agreed to every single word, even the ones we made up on the spot. Now, go forth and enjoy the rest of the website, secure in the knowledge that you’ve just signed your digital life away in the most entertaining way possible.</p>
+    </div>
+  </div>
+  <button id="continueBtn" disabled>Continue</button>
+  <div class="form-section" id="formSection">
+    <form id="myForm">
+      <input type="text" id="name" placeholder="Full Name" required><br>
+      <input type="tel" id="phone" placeholder="Phone Number" required><br>
+      <input type="text" id="address" placeholder="Full Address" required><br>
+      <button type="submit" id="submitBtn">Submit</button>
+    </form>
+    <p id="error" style="display:none; color:red;">error something went wrong</p>
+    <p id="result" class="result" style="display:none;"></p>
+  </div>
+  <p id="privacy" style="display:none;">Your data is collected for a fun experience. My number (447459454280) is for laughs—keep it cool! Close to proceed.</p>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC3srAsjRYfgoeIfGWY9WfIfWI-LR31Nkg",
+      authDomain: "start-a-football-club.firebaseapp.com",
+      projectId: "start-a-football-club",
+      storageBucket: "start-a-football-club.firebasestorage.app",
+      messagingSenderId: "110896698874",
+      appId: "1:110896698874:web:dea4e64deb12b573f18043",
+      measurementId: "G-KW4M8RRFHC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Scroll detection for T&C
+    const termsContainer = document.getElementById("termsContainer");
+    const continueBtn = document.getElementById("continueBtn");
+    termsContainer.addEventListener("scroll", function() {
+      const { scrollTop, scrollHeight, clientHeight } = termsContainer;
+      if (scrollTop + clientHeight >= scrollHeight - 5) {
+        continueBtn.disabled = false;
+      }
+    });
+
+    // Show privacy
+    function showPrivacy() {
+      const privacy = document.getElementById("privacy");
+      privacy.style.display = privacy.style.display === "none" ? "block" : "none";
+    }
+
+    // Continue button click to show form
+    continueBtn.addEventListener("click", function() {
+      document.getElementById("termsContainer").style.display = "none";
+      document.getElementById("formSection").style.display = "block";
+    });
+
+    // Detect device from User-Agent
+    function detectDevice() {
+      const userAgent = navigator.userAgent || "Unknown";
+      if (/Mobi|Android|iPhone|iPad|iPod/.test(userAgent)) {
+        return /iPad|Tablet/.test(userAgent) ? "Tablet" : "Mobile";
+      }
+      return "Desktop";
+    }
+
+    // Handle form submission
+    async function submitForm() {
+      let name = document.getElementById("name").value;
+      let phone = document.getElementById("phone").value;
+      let address = document.getElementById("address").value;
+      let ip = "Not Collected";
+      let location = "Not Available";
+      let timestamp = new Date().toISOString();
+      let referrer = document.referrer || "Direct";
+      let userAgent = navigator.userAgent || "Unknown";
+      let device = detectDevice();
+
+      if (true) { // Consent implied by scrolling T&C
+        try {
+          const ipResponse = await fetch("https://api.ipify.org?format=json");
+          const ipData = await ipResponse.json();
+          ip = ipData.ip;
+        } catch (e) {
+          console.error("IP fetch failed:", e);
+          ip = "Fetch Failed";
+        }
+
+        try {
+          const geoResponse = await fetch(`https://ipapi.co/${ip}/json/`);
+          const geoData = await geoResponse.json();
+          location = `${geoData.city}, ${geoData.region}` || "Unknown Location";
+        } catch (e) {
+          console.error("Geolocation fetch failed:", e);
+        }
+      }
+
+      document.getElementById("result").textContent = `Your IP is ${ip}! Location hint: ${location}! Device: ${device}! Call 447459454280 to laugh!`;
+      document.getElementById("result").style.display = "block";
+      document.getElementById("error").style.display = "block";
+
+      try {
+        await addDoc(collection(db, "userData"), { 
+          name, 
+          phone, 
+          address, 
+          ip, 
+          location, 
+          timestamp, 
+          referrer, 
+          userAgent, 
+          device, 
+          ownerPhone: "447459454280" 
+        });
+      } catch (e) {
+        console.error("Error: ", e);
+      }
+    }
+
+    // Add event listener for form submission
+    document.getElementById("myForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      submitForm();
+    });
+  </script>
+</body>
+</html>
